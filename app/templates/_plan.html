@@ -1,0 +1,63 @@
+{# Plan / execute partial — returned by /api/plan and /api/execute #}
+<div class="border border-slate-200 rounded-lg bg-slate-50 p-4">
+  <div class="flex items-center justify-between mb-3">
+    <h3 class="font-semibold">
+      {% if executed %}
+        Executed
+      {% else %}
+        Plan (dry-run)
+      {% endif %}
+      &mdash; customer <span class="font-mono">{{ plan.request.customer_id }}</span>
+    </h3>
+    {% if not executed %}
+      <form hx-post="/api/execute" hx-target="#plan-output" hx-include="#turnup-form" hx-swap="innerHTML">
+        <button class="px-4 py-2 rounded-md bg-emerald-600 text-white hover:bg-emerald-500 text-sm font-medium">
+          Execute
+        </button>
+      </form>
+    {% endif %}
+  </div>
+
+  <table class="w-full text-xs">
+    <thead class="text-slate-500 uppercase tracking-wide">
+      <tr>
+        <th class="text-left pb-1">Step</th>
+        <th class="text-left pb-1">Target</th>
+        <th class="text-left pb-1">Action</th>
+        <th class="text-left pb-1">State</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-slate-200">
+      {% for s in plan.steps %}
+        <tr>
+          <td class="py-1 font-mono">{{ s.name }}</td>
+          <td class="py-1 text-slate-600">{{ s.target }}</td>
+          <td class="py-1">
+            {{ s.action }}
+            {% if s.details %}
+              <div class="text-slate-500 font-mono text-[11px]">
+                {% for k, v in s.details.items() %}
+                  {{ k }}={{ v }}{% if not loop.last %} · {% endif %}
+                {% endfor %}
+              </div>
+            {% endif %}
+            {% if s.message %}
+              <div class="text-slate-500 italic">{{ s.message }}</div>
+            {% endif %}
+          </td>
+          <td class="py-1">
+            {% if s.state == "ok" %}
+              <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">ok</span>
+            {% elif s.state == "failed" %}
+              <span class="px-2 py-0.5 rounded-full bg-red-100 text-red-800">failed</span>
+            {% elif s.state == "skipped" %}
+              <span class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-700">skipped</span>
+            {% else %}
+              <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">planned</span>
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>

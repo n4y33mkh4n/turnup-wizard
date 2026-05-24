@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en" class="h-full bg-slate-50">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{% block title %}Turn-up Wizard{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/htmx.org@2.0.4"></script>
+    <style>
+      [x-cloak] { display: none !important; }
+    </style>
+  </head>
+  <body class="h-full font-sans text-slate-900">
+    <header class="bg-slate-800 text-white">
+      <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
+        <a href="/" class="text-lg font-semibold tracking-tight">Turn-up Wizard</a>
+        <form method="post" action="/logout">
+          <button class="text-sm text-slate-300 hover:text-white">Sign out</button>
+        </form>
+      </div>
+    </header>
+    <main class="max-w-5xl mx-auto px-4 py-8">
+      {% block content %}{% endblock %}
+    </main>
+  </body>
+</html>

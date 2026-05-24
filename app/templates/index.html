@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="bg-white shadow rounded-lg p-6">
+  <h2 class="text-lg font-semibold mb-4">New customer turn-up</h2>
+
+  <form id="turnup-form" hx-post="/api/plan" hx-target="#plan-output" hx-swap="innerHTML"
+        class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+
+    <!-- Customer details -->
+    <fieldset class="md:col-span-2 border border-slate-200 rounded-md p-4">
+      <legend class="px-2 text-xs font-semibold text-slate-500 uppercase">Customer</legend>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <label class="block">
+          <span class="text-slate-700">Customer ID</span>
+          <input name="customer_id" required pattern="[A-Za-z0-9_-]{3,32}" class="w-full input" />
+        </label>
+        <label class="block">
+          <span class="text-slate-700">Full name</span>
+          <input name="customer_name" required class="w-full input" />
+        </label>
+        <label class="block">
+          <span class="text-slate-700">Phone</span>
+          <input name="customer_phone" required class="w-full input" />
+        </label>
+        <label class="block md:col-span-2">
+          <span class="text-slate-700">Address</span>
+          <input name="customer_address" required class="w-full input" />
+        </label>
+      </div>
+    </fieldset>
+
+    <!-- Service & location -->
+    <fieldset class="border border-slate-200 rounded-md p-4">
+      <legend class="px-2 text-xs font-semibold text-slate-500 uppercase">Service</legend>
+      <label class="block mb-2">
+        <span class="text-slate-700">Plan</span>
+        <select name="plan_id" required class="w-full input">
+          {% for slug, plan in plans.items() %}
+            <option value="{{ slug }}">{{ plan.label }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label class="block">
+        <span class="text-slate-700">PoP</span>
+        <select name="pop_slug" required class="w-full input"
+                hx-get="/api/lookups" hx-trigger="change" hx-target="#pop-derived">
+          {% for slug, pop in pops.items() %}
+            <option value="{{ slug }}">{{ pop.name }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <div id="pop-derived"></div>
+    </fieldset>
+
+    <!-- OLT / ONU / VLAN -->
+    <fieldset class="border border-slate-200 rounded-md p-4">
+      <legend class="px-2 text-xs font-semibold text-slate-500 uppercase">OLT / ONU</legend>
+      <label class="block mb-2">
+        <span class="text-slate-700">OLT</span>
+        <input name="olt" required placeholder="olt-housing-01" class="w-full input" />
+      </label>
+      <label class="block mb-2">
+        <span class="text-slate-700">PON port</span>
+        <input name="pon_port" required pattern="PON\d+|\d+/\d+/\d+" placeholder="PON1" class="w-full input" />
+      </label>
+      <label class="block mb-2">
+        <span class="text-slate-700">ONU serial</span>
+        <input name="onu_serial" required class="w-full input" />
+      </label>
+      <label class="block">
+        <span class="text-slate-700">VLAN ID</span>
+        <input name="vlan_id" type="number" min="2" max="4094" required class="w-full input" />
+      </label>
+    </fieldset>
+
+    <!-- PPPoE -->
+    <fieldset class="md:col-span-2 border border-slate-200 rounded-md p-4">
+      <legend class="px-2 text-xs font-semibold text-slate-500 uppercase">PPPoE</legend>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <label class="block">
+          <span class="text-slate-700">Username</span>
+          <input name="pppoe_username" required value="{{ suggested_pppoe }}" class="w-full input" />
+        </label>
+        <label class="block">
+          <span class="text-slate-700">Password</span>
+          <input name="pppoe_password" required value="{{ suggested_password }}" class="w-full input" />
+        </label>
+      </div>
+    </fieldset>
+
+    <div class="md:col-span-2 flex items-center justify-end gap-3">
+      <button type="reset" class="px-4 py-2 rounded-md border border-slate-300 text-slate-700 hover:bg-slate-100">
+        Reset
+      </button>
+      <button type="submit"
+              class="px-4 py-2 rounded-md bg-slate-800 text-white hover:bg-slate-700">
+        Plan turn-up
+      </button>
+    </div>
+  </form>
+
+  <div id="plan-output" class="mt-6"></div>
+</div>
+
+<style>
+  .input { @apply mt-1 rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-slate-500 focus:outline-none; }
+</style>
+{% endblock %}

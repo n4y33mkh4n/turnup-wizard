@@ -1,0 +1,18 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+
+# Secrets & runtime data
+.env
+audit.jsonl
+sessions.db
+
+# Editor
+.idea/
+.vscode/
+*.swp
